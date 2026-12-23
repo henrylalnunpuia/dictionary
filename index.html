@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mizo–English Dictionary | Henry Lalnunpuia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-text: #5eead4;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+    }
+
+    [data-theme="dark"] .brand-badge {
+      color: #0b1120;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .theme-btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease;
+    }
+
+    .theme-btn:hover { transform: scale(1.06); }
+
+    main {
+      flex: 1;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .local-loader {
+      display: none;
+      margin-bottom: 1.5rem;
+    }
+
+    .local-loader label {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .local-loader input { display: none; }
+
+    .search-container {
+      position: relative;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.5rem 0.35rem 1.25rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0.6rem 0.5rem 0.6rem 0;
+      outline: none;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      padding: 0.4rem 0.6rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.visible { display: block; }
+
+    .search-submit {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    [data-theme="dark"] .search-submit { color: #0b1120; }
+    .search-submit:hover { opacity: 0.9; }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      z-index: 50;
+      display: none;
+      text-align: left;
+    }
+
+    .suggestions.open { display: block; }
+
+    .suggestion-item {
+      padding: 0.7rem 1.15rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: var(--surface-hover); }
+
+    .suggestion-pos {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .results-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .entry-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.6rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .entry-word {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .entry-pron {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .entry-pos {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .entry-meaning {
+      color: var(--text);
+      font-size: 0.98rem;
+      opacity: 0.92;
+    }
+
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .about-card h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.8rem;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <a href="#" class="brand" id="brand-link">
+      <span class="brand-badge">EN–MZ</span>
+      <span>Dictionary</span>
+    </a>
+
+    <div class="nav-right">
+      <button class="nav-btn active" data-view="search-view">Search</button>
+      <button class="nav-btn" data-view="about-view">About</button>
+      <button id="theme-toggle" class="theme-btn" title="Switch theme" aria-label="Switch theme">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Search View -->
+  <section id="search-view" class="view active">
+    <div class="hero">
+      <h1>English–Mizo Dictionary</h1>
+      <p id="word-count">Loading dictionary…</p>
+
+      <div id="local-loader" class="local-loader">
+        <label for="json-file">Select local words.json to preview</label>
+        <input type="file" id="json-file" accept=".json">
+      </div>
+
+      <div class="search-container">
+        <div class="search-bar">
+          <input type="text" id="search-input" autocomplete="off" placeholder="Search an English or Mizo word…" aria-label="Search dictionary">
+          <button id="clear-btn" class="clear-btn" title="Clear" aria-label="Clear search">✕</button>
+          <button id="search-btn" class="search-submit">Search</button>
+        </div>
+        <div id="suggestions" class="suggestions" role="listbox"></div>
+      </div>
+    </div>
+
+    <div id="results-meta" class="results-meta"></div>
+    <div id="results-area" aria-live="polite"></div>
+  </section>
+
+  <!-- About View -->
+  <section id="about-view" class="view">
+    <div class="about-card">
+      <h2>Created by Henry Lalnunpuia</h2>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 Henry Lalnunpuia
+</footer>
+
+<script>
+  // Theme toggle
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  themeBtn.addEventListener('click', () => {
+    const isLight = htmlEl.getAttribute('data-theme') === 'light';
+    htmlEl.setAttribute('data-theme', isLight ? 'dark' : 'light');
+    themeBtn.textContent = isLight ? '🌙' : '☀️';
+  });
+
+  // View switching (Search / About)
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const views = document.querySelectorAll('.view');
+
+  function switchView(targetId) {
+    views.forEach(v => v.classList.toggle('active', v.id === targetId));
+    navBtns.forEach(b => b.classList.toggle('active', b.dataset.view === targetId));
+  }
+
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  document.getElementById('brand-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    switchView('search-view');
+  });
+
+  // Dictionary state
+  let dictionary = [];
+  const wordCountEl = document.getElementById('word-count');
+  const localLoader = document.getElementById('local-loader');
+  const jsonFileInput = document.getElementById('json-file');
+  const searchInput = document.getElementById('search-input');
+  const clearBtn = document.getElementById('clear-btn');
+  const suggestionsEl = document.getElementById('suggestions');
+  const resultsMeta = document.getElementById('results-meta');
+  const resultsArea = document.getElementById('results-area');
+
+  function loadData(data) {
+    dictionary = Array.isArray(data) ? data : [];
+    wordCountEl.textContent = `${dictionary.length.toLocaleString()} entries available`;
+    localLoader.style.display = 'none';
+  }
+
+  // Automatic load when hosted on GitHub / Cloudflare
+  fetch('words.json')
+    .then(res => {
+      if (!res.ok) throw new Error('Failed to fetch');
+      return res.json();
+    })
+    .then(loadData)
+    .catch(() => {
+      wordCountEl.textContent = 'Ready — select words.json below to test locally (loads automatically when hosted)';
+      localLoader.style.display = 'block';
+    });
+
+  // Fallback for local file:/// preview
+  jsonFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        loadData(JSON.parse(reader.result));
+      } catch {
+        wordCountEl.textContent = 'Invalid JSON file.';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function renderResults(matches, label) {
+    suggestionsEl.classList.remove('open');
+
+    if (matches.length === 0) {
+      resultsMeta.textContent = '';
+      resultsArea.innerHTML = `
+        <div class="entry-card">
+          <p class="entry-meaning">No matches found for <strong>${escapeHtml(label)}</strong>.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const limit = 50;
+    const shown = matches.slice(0, limit);
+    resultsMeta.textContent = matches.length > limit
+      ? `Showing ${limit} of ${matches.length.toLocaleString()} results for ${label}`
+      : `${matches.length.toLocaleString()} result${matches.length === 1 ? '' : 's'} for ${label}`;
+
+    resultsArea.innerHTML = shown.map(item => `
+      <article class="entry-card">
+        <div class="entry-header">
+          <span class="entry-word">${escapeHtml(item.word || '')}</span>
+          ${item.pronunciation ? `<span class="entry-pron">/${escapeHtml(item.pronunciation)}/</span>` : ''}
+          ${item.pos ? `<span class="entry-pos">${escapeHtml(item.pos)}</span>` : ''}
+        </div>
+        ${item.meaning ? `<p class="entry-meaning">${escapeHtml(item.meaning)}</p>` : ''}
+      </article>
+    `).join('');
+  }
+
+  function runSearch() {
+    const query = searchInput.value.trim().toLowerCase();
+    if (!query) {
+      resultsMeta.textContent = '';
+      resultsArea.innerHTML = '';
+      suggestionsEl.classList.remove('open');
+      return;
+    }
+
+    const exact = [];
+    const startsWith = [];
+    const contains = [];
+
+    for (const item of dictionary) {
+      const w = (item.word || '').toLowerCase();
+      const m = (item.meaning || '').toLowerCase();
+      if (w === query) exact.push(item);
+      else if (w.startsWith(query)) startsWith.push(item);
+      else if (w.includes(query) || m.includes(query)) contains.push(item);
+    }
+
+    renderResults([...exact, ...startsWith, ...contains], `"${searchInput.value.trim()}"`);
+  }
+
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    clearBtn.classList.toggle('visible', query.length > 0);
+
+    if (!query) {
+      suggestionsEl.classList.remove('open');
+      return;
+    }
+
+    const matches = dictionary.filter(item =>
+      item.word && item.word.toLowerCase().startsWith(query)
+    ).slice(0, 7);
+
+    if (matches.length === 0) {
+      suggestionsEl.classList.remove('open');
+      return;
+    }
+
+    suggestionsEl.innerHTML = matches.map(item => `
+      <div class="suggestion-item" data-word="${escapeHtml(item.word)}" role="option">
+        <strong>${escapeHtml(item.word)}</strong>
+        <span class="suggestion-pos">${escapeHtml(item.pos || '')}</span>
+      </div>
+    `).join('');
+    suggestionsEl.classList.add('open');
+  });
+
+  suggestionsEl.addEventListener('click', (e) => {
+    const item = e.target.closest('.suggestion-item');
+    if (!item) return;
+    searchInput.value = item.getAttribute('data-word');
+    clearBtn.classList.add('visible');
+    runSearch();
+  });
+
+  document.getElementById('search-btn').addEventListener('click', runSearch);
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    clearBtn.classList.remove('visible');
+    resultsMeta.textContent = '';
+    resultsArea.innerHTML = '';
+    suggestionsEl.classList.remove('open');
+    searchInput.focus();
+  });
+
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') runSearch();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-container')) {
+      suggestionsEl.classList.remove('open');
+    }
+  });
+</script>
+
+</body>
+</html>
